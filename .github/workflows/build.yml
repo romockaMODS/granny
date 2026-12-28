@@ -1,1 +1,10 @@
-
+{
+"name": "build",
+"on": ["push", "workflow_dispatch"],
+"jobs": {"jar": {"runs-on": "ubuntu-latest", "steps": [
+{"uses": "actions/checkout@v4"},
+{"uses": "actions/setup-java@v4", "with": {"distribution": "temurin", "java-version": "17"}},
+{"run": "for f in *.zip; do if [ -f \"$f\" ]; then unzip -oq \"$f\"; fi; done\ncurl -fLo mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.2.0/forge-1.20.1-47.2.0-mdk.zip\nunzip -q mdk.zip -d mdk\nrm -rf mdk/src\ncp -r src mdk/\ncd mdk\nchmod +x gradlew\n./gradlew build"},
+{"uses": "actions/upload-artifact@v4", "with": {"name": "granny-mod", "path": "mdk/build/libs/*.jar"}}
+]}}
+}
