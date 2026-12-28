@@ -21,9 +21,19 @@ for round_no in range(8):
         if key in sounds:
             continue
         voice, pitch, rate = voices[who]
+        said = line
+        # если фраза не выходит, меняем то, как её читать (в игре текст тот же)
+        if round_no >= 2:
+            pitch, rate = "+0Hz", "+0%"
+        if round_no >= 3:
+            said = line.replace("...", ",").replace("!", ".")
+        if round_no >= 5:
+            said = "Ну, " + said
+        if round_no >= 6:
+            voice = "ru-RU-SvetlanaNeural" if "Dmitry" in voice else "ru-RU-DmitryNeural"
         try:
             subprocess.run(["edge-tts", "--voice", voice, f"--pitch={pitch}", f"--rate={rate}",
-                            "--text", line, "--write-media", "t.mp3"], check=True,
+                            "--text", said, "--write-media", "t.mp3"], check=True,
                            timeout=60, stderr=subprocess.DEVNULL)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "t.mp3", "-ac", "1",
                             "-c:a", "libvorbis", f"{base}/sounds/{key}.ogg"], check=True)
